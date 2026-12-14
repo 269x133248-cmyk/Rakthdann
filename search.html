@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Find donors</h1>
+<form class="row">
+  <label>Patient's blood group
+    <select name="blood" required>
+      <option value="">Choose</option>
+      {% for b in groups %}<option {% if blood == b %}selected{% endif %}>{{ b }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>City <input name="city" value="{{ city }}"></label>
+  <button>Search</button>
+</form>
+{% if donors is not none %}
+  {% for d in donors %}
+    <article class="card">
+      <strong class="badge">{{ d.blood }}</strong>
+      <div><h3>{{ d.name }}</h3><p>{{ d.city }}</p></div>
+      <a class="button" href="tel:{{ d.phone }}">Call {{ d.phone }}</a>
+    </article>
+  {% else %}
+    <p>No matching donors found. Try without a city, or contact your nearest blood bank.</p>
+  {% endfor %}
+{% endif %}
+{% endblock %}

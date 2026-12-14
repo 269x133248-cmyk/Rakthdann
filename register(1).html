@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Become a donor</h1>
+<form method="post">
+  <input type="hidden" name="token" value="{{ session.token }}">
+  <label>Name <input name="name" value="{{ form.name }}" required></label>
+  <label>Blood group
+    <select name="blood_group" required>
+      <option value="">Choose</option>
+      {% for b in groups %}<option {% if form.blood_group == b %}selected{% endif %}>{{ b }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>City <input name="city" value="{{ form.city }}" required></label>
+  <label>Phone <input type="tel" name="phone" value="{{ form.phone }}" required></label>
+  <label><input type="checkbox" name="consent" required> Show my name and number to people searching for blood</label>
+  <button>Register as donor</button>
+</form>
+{% endblock %}

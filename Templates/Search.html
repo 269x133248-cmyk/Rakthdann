@@ -15,7 +15,7 @@
   {% for d in donors %}
     <article class="card">
       <strong class="badge">{{ d.blood }}</strong>
-      <div><h3>{{ d.name }}</h3><p>{{ d.city }}</p></div>
+      <div><h3>{{ d.name }}</h3><p>{{ d.city }}{% if d.blood == blood %}<span class="tag exact">Exact match</span>{% else %}<span class="tag">Compatible</span>{% endif %}</p></div>
       <p>Contact details are shared only with donors permission</p>
     </article>
   {% else %}

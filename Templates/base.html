@@ -1,45 +1,40 @@
-  {# kind, left %, top %, size px, blur px, opacity, seconds to cross screen, start offset s, vertical drift px #}
-  {% set cells = [
-    ('rbc',6,8,260,14,0.45,58,10,60),('rbc',70,62,280,16,0.4,56,33,-70),('rbc',35,30,170,6,0.65,82,5,50),
-    ('rbc',85,15,150,5,0.7,88,40,-40),('rbc',12,55,130,4,0.75,92,22,40),('rbc',55,75,190,7,0.6,80,48,-60),
-    ('wbc',40,58,150,4,0.55,100,18,40),('plt',30,12,34,1,0.9,90,8,20),('plt',60,22,28,1,0.9,85,52,-20),
-    ('rbc',25,82,110,3,0.8,105,14,30),('rbc',92,70,100,3,0.8,110,60,-30),('plt',15,70,30,1.5,0.85,95,36,20),
-    ('rbc',48,10,90,2.5,0.8,115,70,30),('rbc',18,25,70,2,0.85,125,85,-30),('rbc',62,45,80,2,0.85,120,28,30),
-    ('rbc',78,88,75,2,0.85,130,95,-20),('wbc',80,30,110,6,0.45,120,66,-40),('plt',88,50,26,1,0.9,100,77,-20)] %}
-  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-    <defs>
-      <!-- red blood cell: dark central dimple, bright thick rim, soft edge falloff -->
-      <radialGradient id="rbcBody" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#6e0a1c"/><stop offset=".25" stop-color="#8f1029"/><stop offset=".5" stop-color="#c8283f"/><stop offset=".72" stop-color="#e2465c"/><stop offset=".9" stop-color="#a8122c"/><stop offset="1" stop-color="#4a0412"/></radialGradient>
-      <linearGradient id="rbcLight" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".38"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#1a0005" stop-opacity=".5"/></linearGradient>
-      <radialGradient id="rbcShine" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff" stop-opacity=".7"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
-      <symbol id="rbc" viewBox="0 0 100 100">
-        <circle cx="50" cy="50" r="48" fill="url(#rbcBody)"/>
-        <circle cx="50" cy="50" r="48" fill="url(#rbcLight)"/>
-        <circle cx="50" cy="50" r="47" fill="none" stroke="#ff9aa6" stroke-opacity=".28" stroke-width="2"/>
-        <ellipse cx="33" cy="29" rx="15" ry="7" transform="rotate(-38 33 29)" fill="url(#rbcShine)"/>
-      </symbol>
-      <!-- white blood cell: pale body with a purple lobed nucleus -->
-      <radialGradient id="wbcBody" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#f6dcd8"/><stop offset=".65" stop-color="#e3aeb0"/><stop offset=".92" stop-color="#b56b78"/><stop offset="1" stop-color="#6e2a3c"/></radialGradient>
-      <radialGradient id="nuc" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#9a6fc0"/><stop offset="1" stop-color="#4a2670"/></radialGradient>
-      <symbol id="wbc" viewBox="0 0 100 100">
-        <circle cx="50" cy="50" r="48" fill="url(#wbcBody)"/>
-        <g fill="url(#nuc)" opacity=".9"><circle cx="38" cy="40" r="15"/><circle cx="60" cy="38" r="13"/><circle cx="54" cy="61" r="15"/><circle cx="36" cy="58" r="9"/></g>
-        <g fill="#fff" opacity=".3"><circle cx="20" cy="52" r="2"/><circle cx="78" cy="56" r="2.2"/><circle cx="68" cy="75" r="2"/><circle cx="26" cy="72" r="1.8"/><circle cx="48" cy="82" r="2"/></g>
-        <ellipse cx="33" cy="26" rx="16" ry="8" transform="rotate(-35 33 26)" fill="url(#rbcShine)"/>
-      </symbol>
-      <!-- platelet: small pale-pink disc -->
-      <radialGradient id="pltBody"><stop offset="0" stop-color="#f7d7bf"/><stop offset="1" stop-color="#b8756b"/></radialGradient>
-      <symbol id="plt" viewBox="0 0 100 100">
-        <ellipse cx="50" cy="50" rx="46" ry="30" transform="rotate(-20 50 50)" fill="url(#pltBody)"/>
-        <g fill="#8a4a4a" opacity=".45"><circle cx="42" cy="48" r="3"/><circle cx="58" cy="54" r="3"/><circle cx="50" cy="42" r="2"/></g>
-      </symbol>
-    </defs>
-  </svg>
-  <div class="bg" aria-hidden="true">
-    {% for k,l,t,s,b,o,d,dl,dy in cells %}
-    <svg class="cell" style="--l:{{ l }};--t:{{ t }};--b:{{ b }}px;--dy:{{ dy }}px;--dur:{{ d }}s;--delay:{{ dl }};--r:{{ loop.index * 47 % 360 }};width:{{ s }}px;height:{{ s }}px;opacity:{{ o }}"><use href="#{{ k }}"/></svg>
-    {% endfor %}
-  </div>
-  <main>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rakthdann - Donate Blood, Save Lives</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}?v=4">
+</head>
+
+<body>
+
+<header class="site-header">
+    <a href="{{ url_for('home') }}" class="logo">
+        <span class="logo-drop">♥</span>
+        <span>Rakth<span class="red">dann</span>
+        <small>Donate Blood. Save Lives.</small></span>
+    </a>
+
+    <nav>
+        <a href="{{ url_for('home') }}">Home</a>
+        <a href="{{ url_for('donate') }}">Donate</a>
+        <a href="{{ url_for('search') }}">Search Donor</a>
+        <a href="{{ url_for('emergency') }}">Emergency</a>
+        <a href="{{ url_for('hospitals') }}">Hospitals</a>
+    </nav>
+</header>
+
+<main>
     {% block content %}{% endblock %}
-  </main>
+</main>
+
+<footer>
+    <p>Rakthdann | Donate Blood. Save Lives.</p>
+</footer>
+
+</body>
+</html>

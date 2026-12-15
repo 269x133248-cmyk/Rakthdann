@@ -16,7 +16,11 @@
     <article class="card">
       <strong class="badge">{{ d.blood }}</strong>
       <div><h3>{{ d.name }}</h3><p>{{ d.city }}{% if d.blood == blood %}<span class="tag exact">Exact match</span>{% else %}<span class="tag">Compatible</span>{% endif %}</p></div>
-      <p>Contact details are shared only with donors permission</p>
+      <p>📞 Phone: {{ d.phone }}</p>
+
+<a class="button" href="tel:{{ d.phone }}">
+    Call Donor
+</a>
     </article>
   {% else %}
     <p>No matching donors found. Try without a city, or contact your nearest blood bank.</p>

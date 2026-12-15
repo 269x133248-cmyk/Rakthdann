@@ -64,7 +64,7 @@ def csrf_protect():
 
 @app.context_processor
 def shared():
-    return {"groups": GROUPS, "today": date.today().isoformat()}
+      return {"groups": GROUPS, "today": date.today().isoformat(), "can_receive": CAN_RECEIVE}
 
 
 def clean(field):
@@ -77,10 +77,12 @@ def valid_phone(phone):
 
 @app.route("/")
 def home():
-    reqs = db().execute(
-        "SELECT * FROM requests WHERE created >= datetime('now','-7 days') "
-        "ORDER BY id DESC LIMIT 10").fetchall()
-    return render_template("Index.html", requests=reqs)
+        stats = {
+        "donors": db().execute("SELECT COUNT(*) FROM donors").fetchone()[0],
+        "cities": db().execute("SELECT COUNT(DISTINCT lower(city)) FROM donors").fetchone()[0],
+        "requests": len(reqs),
+    }
+    return render_template("index.html", requests=reqs, stats=stats)
 
 
 @app.route("/donate", methods=["GET", "POST"])
@@ -127,7 +129,8 @@ def search():
         if city:
             sql += " AND lower(city) = lower(?)"
             args.append(city)
-        donors = db().execute(sql, args).fetchall()
+                  rows = db().execute(sql, args).fetchall()
+        donors = sorted(rows, key=lambda d: d["blood"] != blood)  # exact matches first
     return render_template("Search.html", donors=donors, blood=blood, city=city)
 
 

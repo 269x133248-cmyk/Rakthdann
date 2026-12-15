@@ -148,7 +148,9 @@ def emergency():
             return redirect(url_for("search", blood=blood, city=city))
         flash("Fill in every field with a valid phone number.")
     return render_template("emergency.html")
-
+@app.route("/hospitals")
+def hospitals():
+    return render_template("hospitals.html")
 
 init_db()
 

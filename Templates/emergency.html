@@ -1,7 +1,8 @@
 {% extends "base.html" %}
 {% block content %}
 <h1>Request emergency blood</h1>
-<p>Your request and phone number appear on the home page for 7 days.</p>
+<p>Your emergency request will be visible for 7 days.
+your contact information will only be shared with your permission.</p>
 <form method="post">
   <input type="hidden" name="csrf" value="{{ session.csrf }}">
   <label>Patient name <input name="patient" required value="{{ request.form.patient }}"></label>

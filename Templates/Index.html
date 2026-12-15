@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+  <h1>Someone near you needs blood.</h1>
+  <p>Pick the patient's blood group to see who can donate.</p>
+  <div class="groups">
+    {% for b in groups %}
+      <a href="{{ url_for('search', blood=b) }}">{{ b }}</a>
+    {% endfor %}
+  </div>
+</section>
+<h2>Emergency requests this week</h2>
+{% for r in requests %}
+  <article class="card">
+    <strong class="badge">{{ r.blood }}</strong>
+    <div>
+      <h3>{{ r.patient }} needs {{ r.units }} unit(s)</h3>
+      <p>{{ r.hospital }}, {{ r.city }}</p>
+    </div>
+    <a class="button" href="tel:{{ r.phone }}">Call {{ r.phone }}</a>
+  </article>
+{% else %}
+  <p>No open requests. <a href="{{ url_for('donate') }}">Register as a donor</a> so you can be found.</p>
+{% endfor %}
+{% endblock %}

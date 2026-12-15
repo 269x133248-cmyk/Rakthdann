@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Blood Donors</title>
+  <link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header>
+    <a class="brand" href="{{ url_for('home') }}">Blood Donors</a>
+    <nav>
+      <a href="{{ url_for('donate') }}">Donate</a>
+      <a href="{{ url_for('search') }}">Find donors</a>
+      <a class="urgent" href="{{ url_for('emergency') }}">Emergency</a>
+    </nav>
+  </header>
+  <main>
+    {% for message in get_flashed_messages() %}
+      <p class="flash" role="status">{{ message }}</p>
+    {% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+  <footer>In a medical emergency call 112. Blood must be tested and cross-matched at a hospital or blood bank.</footer>
+</body>
+</html>

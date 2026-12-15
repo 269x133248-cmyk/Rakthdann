@@ -197,3 +197,230 @@ main {
     z-index: 1;
 }
 
+/* ===== RAKTHDANN PROFESSIONAL DESIGN ===== */
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: Arial, Helvetica, sans-serif;
+    color: #fff0f2;
+    background:
+        radial-gradient(ellipse at 50% 0%, #651326 0%, transparent 55%),
+        linear-gradient(145deg, #10040a, #280713 55%, #10040a);
+}
+
+/* Floating blood-cell background */
+.bg {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 0;
+}
+
+.cell {
+    position: absolute;
+    left: calc(var(--l) * 1%);
+    top: calc(var(--t) * 1%);
+    filter: blur(var(--b));
+    animation: cell-flow var(--dur) linear var(--delay) infinite;
+}
+
+@keyframes cell-flow {
+    from { translate: -100vw 0; }
+    to { translate: 100vw var(--dy); }
+}
+
+/* Keep website content above background */
+body > header,
+body > nav,
+body > main,
+body > footer,
+main {
+    position: relative;
+    z-index: 1;
+}
+
+/* Main content */
+main {
+    width: min(1100px, 92%);
+    margin: 45px auto;
+}
+
+.hero {
+    text-align: center;
+    padding: 55px 20px;
+    border: 1px solid rgba(255,255,255,.12);
+    border-radius: 24px;
+    background: rgba(65, 10, 27, .72);
+    box-shadow: 0 15px 50px rgba(0,0,0,.3);
+}
+
+.hero h1 {
+    font-size: clamp(30px, 6vw, 52px);
+    color: #fff;
+    margin-bottom: 15px;
+}
+
+.hero p, .compat p {
+    color: #f5cbd3;
+    line-height: 1.7;
+}
+
+/* Blood group buttons */
+.groups {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 30px;
+}
+
+.groups a, .button {
+    display: inline-block;
+    padding: 13px 21px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #ff536b, #b51235);
+    color: white;
+    text-decoration: none;
+    font-weight: bold;
+    border: 1px solid rgba(255,255,255,.2);
+    transition: .25s;
+}
+
+.groups a:hover, .button:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 25px rgba(255,40,80,.3);
+}
+
+/* Statistics */
+.stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin: 25px 0 40px;
+}
+
+.stat {
+    text-align: center;
+    padding: 25px 12px;
+    background: rgba(255,255,255,.08);
+    border: 1px solid rgba(255,255,255,.12);
+    border-radius: 18px;
+}
+
+.stat strong {
+    display: block;
+    font-size: 32px;
+    color: #ff7187;
+}
+
+.stat span {
+    color: #f5dce1;
+}
+
+/* Section headings */
+h2 {
+    color: #ff9aaa;
+    margin-top: 35px;
+}
+
+/* Emergency request cards */
+.card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin: 15px 0;
+    padding: 20px;
+    border-radius: 16px;
+    background: rgba(255,255,255,.08);
+    border: 1px solid rgba(255,255,255,.12);
+}
+
+.card p {
+    color: #eacbd2;
+}
+
+.badge {
+    background: #b51235;
+    padding: 10px 14px;
+    border-radius: 10px;
+}
+
+/* Blood compatibility section */
+.compat {
+    margin-top: 40px;
+    padding: 28px;
+    border-radius: 20px;
+    background: rgba(65, 10, 27, .75);
+    border: 1px solid rgba(255,255,255,.12);
+}
+
+.drops {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 20px 0;
+}
+
+.drop {
+    padding: 12px 16px;
+    border-radius: 12px;
+    background: #541326;
+    color: white;
+    border: 1px solid #a9435b;
+}
+
+button.drop {
+    cursor: pointer;
+    font-size: 15px;
+}
+
+.drop.on, .drop.lit {
+    background: #e52f54;
+    color: white;
+}
+
+.drop.dim {
+    opacity: .35;
+}
+
+.arrow, .note, .hint {
+    color: #ffd0d9;
+    margin: 15px 0;
+}
+
+/* Mobile layout */
+@media (max-width: 600px) {
+    main {
+        margin: 20px auto;
+    }
+
+    .hero {
+        padding: 35px 15px;
+    }
+
+    .stats {
+        grid-template-columns: 1fr;
+    }
+
+    .card {
+        align-items: flex-start;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .cell {
+        animation: none;
+    }
+    }
+
+

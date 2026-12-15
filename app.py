@@ -8,7 +8,7 @@ from datetime import date
 from flask import (Flask, abort, flash, g, redirect, render_template,
                    request, session, url_for)
 
-app = Flask(__name__)
+app = Flask(__name__,template_folder="Templates")
 app.secret_key = os.environ.get("SECRET_KEY") or secrets.token_hex(32)
 DB = os.path.join(os.path.dirname(os.path.abspath(__file__)), "blood.db")
 
@@ -80,7 +80,7 @@ def home():
     reqs = db().execute(
         "SELECT * FROM requests WHERE created >= datetime('now','-7 days') "
         "ORDER BY id DESC LIMIT 10").fetchall()
-    return render_template("index.html", requests=reqs)
+    return render_template("Index.html", requests=reqs)
 
 
 @app.route("/donate", methods=["GET", "POST"])
@@ -110,7 +110,7 @@ def donate():
                     return redirect(url_for("home"))
                 except sqlite3.IntegrityError:
                     flash("This phone number is already registered.")
-    return render_template("donate.html")
+    return render_template("Donate.html")
 
 
 @app.route("/search")
@@ -128,7 +128,7 @@ def search():
             sql += " AND lower(city) = lower(?)"
             args.append(city)
         donors = db().execute(sql, args).fetchall()
-    return render_template("search.html", donors=donors, blood=blood, city=city)
+    return render_template("Search.html", donors=donors, blood=blood, city=city)
 
 
 @app.route("/emergency", methods=["GET", "POST"])

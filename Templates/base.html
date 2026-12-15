@@ -40,3 +40,6 @@
     <svg class="cell" style="--l:{{ l }};--t:{{ t }};--b:{{ b }}px;--dy:{{ dy }}px;--dur:{{ d }}s;--delay:{{ dl }};--r:{{ loop.index * 47 % 360 }};width:{{ s }}px;height:{{ s }}px;opacity:{{ o }}"><use href="#{{ k }}"/></svg>
     {% endfor %}
   </div>
+  <main>
+    {% block content %}{% endblock %}
+  </main>

@@ -124,28 +124,24 @@ def donate():
 
 @app.route("/search")
 def search():
-    blood = request.args.get("blood", "")
+    blood = request.args.get("blood", "").strip()
     city = request.args.get("city", "").strip()
-    donors = None
 
-    if blood in CAN_RECEIVE:
-        types = CAN_RECEIVE[blood]
-        marks = ",".join("?" * len(types))
-        sql = (
-            f"SELECT * FROM donors WHERE blood IN ({marks}) AND "
-            "(last_donation IS NULL OR last_donation <= date('now', ?))"
-        )
-        args = [*types, f"-{GAP_DAYS} days"]
+    conn = get_db_connection()
 
-        if city:
-            sql += " AND lower(city) = lower(?)"
-            args.append(city)
+    donors = conn.execute("""
+        SELECT * FROM donors
+        WHERE LOWER(city) = LOWER(?)
+        AND LOWER(blood) = LOWER(?)
+    """, (city, blood)).fetchall()
 
-        rows = db().execute(sql, args).fetchall()
-        donors = sorted(rows, key=lambda d: d["blood"] != blood)
+    conn.close()
 
     return render_template(
-        "Search.html", donors=donors, blood=blood, city=city
+        "Search.html",
+        donors=donors,
+        blood=blood,
+        city=city
     )
   
 

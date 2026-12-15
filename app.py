@@ -127,19 +127,27 @@ def search():
     blood = request.args.get("blood", "")
     city = request.args.get("city", "").strip()
     donors = None
+
     if blood in CAN_RECEIVE:
         types = CAN_RECEIVE[blood]
         marks = ",".join("?" * len(types))
-        sql = (f"SELECT * FROM donors WHERE blood IN ({marks}) AND "
-               "(last_donation IS NULL OR last_donation <= date('now', ?))")
+        sql = (
+            f"SELECT * FROM donors WHERE blood IN ({marks}) AND "
+            "(last_donation IS NULL OR last_donation <= date('now', ?))"
+        )
         args = [*types, f"-{GAP_DAYS} days"]
+
         if city:
             sql += " AND lower(city) = lower(?)"
             args.append(city)
-                  rows = db().execute(sql, args).fetchall()
-        donors = sorted(rows, key=lambda d: d["blood"] != blood)  # exact matches first
-    return render_template("Search.html", donors=donors, blood=blood, city=city)
 
+        rows = db().execute(sql, args).fetchall()
+        donors = sorted(rows, key=lambda d: d["blood"] != blood)
+
+    return render_template(
+        "Search.html", donors=donors, blood=blood, city=city
+    )
+  
 
 @app.route("/emergency", methods=["GET", "POST"])
 def emergency():

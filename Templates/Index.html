@@ -5,10 +5,15 @@
   <p>Pick the patient's blood group to see who can donate.</p>
   <div class="groups">
     {% for b in groups %}
-      <a href="{{ url_for('search', blood=b) }}">{{ b }}</a>
+            <a href="{{ url_for('search', blood=b) }}" style="--i:{{ loop.index }}">{{ b }}</a>
     {% endfor %}
   </div>
 </section>
+<div class="stats">
+  <div class="stat"><strong data-count="{{ stats.donors }}">{{ stats.donors }}</strong><span>Donors registered</span></div>
+  <div class="stat"><strong data-count="{{ stats.cities }}">{{ stats.cities }}</strong><span>Cities covered</span></div>
+  <div class="stat"><strong data-count="{{ stats.requests }}">{{ stats.requests }}</strong><span>Open requests</span></div>
+</div>
 <h2>Emergency requests this week</h2>
 {% for r in requests %}
   <article class="card">
@@ -22,4 +27,47 @@
 {% else %}
   <p>No open requests. <a href="{{ url_for('donate') }}">Register as a donor</a> so you can be found.</p>
 {% endfor %}
+
+<section class="compat">
+  <h2>Who can donate to whom?</h2>
+  <p class="hint">Tap the patient's blood group. Matching donor groups light up.</p>
+  <div class="drops patients" role="group" aria-label="Patient blood group">
+    {% for b in groups %}<button type="button" class="drop" data-g="{{ b }}" aria-pressed="false">{{ b }}</button>{% endfor %}
+  </div>
+  <div class="arrow" aria-hidden="true">&#9660; can receive from &#9660;</div>
+  <div class="drops donors">
+    {% for b in groups %}<span class="drop" data-g="{{ b }}">{{ b }}</span>{% endfor %}
+  </div>
+  <p class="note" id="compatNote" aria-live="polite"></p>
+  <a class="button" id="compatGo" href="{{ url_for('search') }}">Find donors</a>
+</section>
+
+<script>
+(function () {
+  var MAP = {{ can_receive|tojson }};
+  var patients = document.querySelectorAll('.patients .drop');
+  var donors = document.querySelectorAll('.donors .drop');
+  var note = document.getElementById('compatNote');
+  var go = document.getElementById('compatGo');
+  function pick(g) {
+    var ok = MAP[g] || [];
+    patients.forEach(function (p) { var on = p.dataset.g === g; p.classList.toggle('on', on); p.setAttribute('aria-pressed', on); });
+    donors.forEach(function (d) { var hit = ok.indexOf(d.dataset.g) > -1; d.classList.toggle('lit', hit); d.classList.toggle('dim', !hit); });
+    note.textContent = 'Patient ' + g + ' can receive red cells from: ' + ok.join(', ') + '.';
+    go.textContent = 'Find ' + g + ' donors';
+    go.href = "{{ url_for('search') }}?blood=" + encodeURIComponent(g);
+  }
+  patients.forEach(function (p) { p.addEventListener('click', function () { pick(p.dataset.g); }); });
+  pick('A+');
+
+  /* count-up numbers */
+  var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.querySelectorAll('[data-count]').forEach(function (el) {
+    var to = +el.dataset.count, t0 = null;
+    if (still || !to) return;
+    function step(ts) { if (t0 === null) t0 = ts; var k = Math.min((ts - t0) / 900, 1); el.textContent = Math.round(to * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(step); }
+    requestAnimationFrame(step);
+  });
+})();
+</script>
 {% endblock %}

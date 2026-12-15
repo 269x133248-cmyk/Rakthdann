@@ -165,3 +165,35 @@ footer {
 @media (prefers-reduced-motion: reduce) {
     .container { animation: none; }
 }
+
+.bg {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+}
+
+.cell {
+    position: absolute;
+    left: calc(var(--l) * 1%);
+    top: calc(var(--t) * 1%);
+    filter: blur(var(--b));
+    animation: cell-flow var(--dur) linear var(--delay) infinite;
+}
+
+@keyframes cell-flow {
+    from { translate: -100vw 0; }
+    to { translate: 100vw var(--dy); }
+}
+
+main {
+    position: relative;
+    z-index: 1;
+}
+
+.hero, .stats, .compat, .card {
+    position: relative;
+    z-index: 1;
+}
+

@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block content %}
 <h1>Register as a donor</h1>
-<p>Your name, city and phone number will be visible to people searching for blood.</p>
+<p>Your information will be stored securly.Contact details should only be shared with your permission.</p>
 <form method="post">
   <input type="hidden" name="csrf" value="{{ session.csrf }}">
   <label>Full name <input name="name" required value="{{ request.form.name }}"></label>

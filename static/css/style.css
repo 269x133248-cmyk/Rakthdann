@@ -120,6 +120,11 @@ nav a:hover {
 h1, h2 {
     color: #b71c1c;
 }
+/* ===== ADD THESE 3 LINES HERE ===== */
+header h1, header h2 {
+    color: #fff;
+}
+/* ===== END ===== */
 
 input, select, textarea {
     width: 100%;

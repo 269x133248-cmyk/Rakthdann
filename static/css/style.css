@@ -397,3 +397,80 @@ body {
     }
 }
 
+/* ===== PROFESSIONAL DONOR REGISTRATION FORM ===== */
+
+main form {
+    max-width: 700px;
+    margin: 30px auto;
+    padding: 30px;
+    background: rgba(100, 10, 35, .30);
+    border: 1px solid rgba(255, 65, 100, .4);
+    border-radius: 20px;
+    box-shadow: 0 15px 45px rgba(0,0,0,.3);
+}
+
+main form label {
+    display: block;
+    margin: 18px 0 8px;
+    color: #ffe1e8;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+main form input:not([type="checkbox"]),
+main form select,
+main form textarea {
+    display: block;
+    width: 100%;
+    min-height: 48px;
+    margin: 8px 0 16px;
+    padding: 12px 15px;
+    background: #230914;
+    color: white;
+    border: 1px solid #91304b;
+    border-radius: 10px;
+    font-size: 16px;
+    outline: none;
+}
+
+main form input:focus,
+main form select:focus,
+main form textarea:focus {
+    border-color: #ff4265;
+    box-shadow: 0 0 12px rgba(255, 40, 85, .3);
+}
+
+main form input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    accent-color: #ed244c;
+    vertical-align: middle;
+}
+
+main form button,
+main form input[type="submit"] {
+    display: block;
+    width: 100%;
+    min-height: 50px;
+    margin-top: 20px;
+    border: none;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #ff3155, #a9002c);
+    color: white;
+    font-size: 17px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+main form button:hover,
+main form input[type="submit"]:hover {
+    box-shadow: 0 0 22px rgba(255, 40, 85, .4);
+}
+
+@media(max-width: 600px) {
+    main form {
+        padding: 20px 15px;
+    }
+}
+
+

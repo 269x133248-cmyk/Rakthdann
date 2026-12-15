@@ -77,6 +77,9 @@ def valid_phone(phone):
 
 @app.route("/")
 def home():
+    reqs = db().execute(
+        "SELECT * FROM requests ORDER BY created DESC"
+    ).fetchall()
         stats = {
         "donors": db().execute("SELECT COUNT(*) FROM donors").fetchone()[0],
         "cities": db().execute("SELECT COUNT(DISTINCT lower(city)) FROM donors").fetchone()[0],

@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Request emergency blood</h1>
+<p>Your request and phone number appear on the home page for 7 days.</p>
+<form method="post">
+  <input type="hidden" name="csrf" value="{{ session.csrf }}">
+  <label>Patient name <input name="patient" required value="{{ request.form.patient }}"></label>
+  <label>Blood group needed
+    <select name="blood" required>
+      <option value="">Choose</option>
+      {% for b in groups %}<option {% if request.form.blood == b %}selected{% endif %}>{{ b }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>Units <input name="units" type="number" min="1" max="20" required value="{{ request.form.units }}"></label>
+  <label>Hospital <input name="hospital" required value="{{ request.form.hospital }}"></label>
+  <label>City <input name="city" required value="{{ request.form.city }}"></label>
+  <label>Contact phone <input name="phone" type="tel" pattern="\+?\d{10,13}" required value="{{ request.form.phone }}"></label>
+  <button>Post request</button>
+</form>
+{% endblock %}

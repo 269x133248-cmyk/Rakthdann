@@ -42,29 +42,48 @@ def close_db(_):
     conn = g.pop("db", None)
     if conn:
         conn.close()
-
-
+      
+    
 def init_db():
     with sqlite3.connect(DB) as conn:
+        conn.row_factory = sqlite3.Row
+
         conn.executescript("""
-                columns = [
+        CREATE TABLE IF NOT EXISTS donors(
+            id INTEGER PRIMARY KEY,
+            name TEXT NOT NULL,
+            age INTEGER NOT NULL,
+            blood TEXT NOT NULL,
+            city TEXT NOT NULL,
+            phone TEXT NOT NULL UNIQUE,
+            last_donation TEXT
+        );
+
+        CREATE TABLE IF NOT EXISTS requests(
+            id INTEGER PRIMARY KEY,
+            patient TEXT NOT NULL,
+            blood TEXT NOT NULL,
+            units INTEGER NOT NULL,
+            hospital TEXT NOT NULL,
+            city TEXT NOT NULL,
+            phone TEXT NOT NULL,
+            created TEXT DEFAULT CURRENT_TIMESTAMP
+        );
+        """)
+
+        columns = [
             row["name"]
-            for row in conn.execute("PRAGMA table_info(donors)")
+            for row in conn.execute(
+                "PRAGMA table_info(donors)"
+            )
         ]
 
         if "password_hash" not in columns:
             conn.execute(
                 "ALTER TABLE donors ADD COLUMN password_hash TEXT"
             )
-        CREATE TABLE IF NOT EXISTS donors(
-            id INTEGER PRIMARY KEY, name TEXT NOT NULL, age INTEGER NOT NULL,
-            blood TEXT NOT NULL, city TEXT NOT NULL,
-            phone TEXT NOT NULL UNIQUE, last_donation TEXT);
-        CREATE TABLE IF NOT EXISTS requests(
-            id INTEGER PRIMARY KEY, patient TEXT NOT NULL, blood TEXT NOT NULL,
-            units INTEGER NOT NULL, hospital TEXT NOT NULL, city TEXT NOT NULL,
-            phone TEXT NOT NULL, created TEXT DEFAULT CURRENT_TIMESTAMP);
-        """)
+          
+        
 
 
 @app.before_request

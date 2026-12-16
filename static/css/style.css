@@ -472,5 +472,22 @@ main form input[type="submit"]:hover {
         padding: 20px 15px;
     }
 }
+.account-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
 
+.account-card {
+    background: white;
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px #ddd;
+}
+
+@media (max-width: 600px) {
+    .account-layout {
+        grid-template-columns: 1fr;
+    }
+}
 

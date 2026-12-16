@@ -298,7 +298,17 @@ def delete_account():
     session.clear()
     flash("Your donor account has been deleted.")
     return redirect(url_for("home"))
-  
+  @app.route("/check-donors")
+def check_donors():
+    count = db().execute(
+        "SELECT COUNT(*) FROM donors"
+    ).fetchone()[0]
+
+    return {
+        "donor_count": count,
+        "database_path": DB,
+        "database_exists": os.path.exists(DB)
+    }
 init_db()
 
 if __name__ == "__main__":

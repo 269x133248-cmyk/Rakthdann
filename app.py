@@ -89,7 +89,7 @@ def home():
         "requests": len(reqs),
     }
 
-    return render_template("Index.html", requests=reqs, stats=stats)
+    return render_template("index.html", requests=reqs, stats=stats)
   
 
 @app.route("/donate", methods=["GET", "POST"])

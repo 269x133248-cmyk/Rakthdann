@@ -15,6 +15,13 @@
   <label>City <input name="city" required value="{{ request.form.city }}"></label>
   <label>Phone <input name="phone" type="tel" pattern="\+?\d{10,13}" required value="{{ request.form.phone }}"></label>
   <label>Last donation date (if any) <input name="last_donation" type="date" max="{{ today }}"></label>
+  <label>
+    Create password
+    <input type="password"
+           name="password"
+           minlength="8"
+           required>
+  </label>
   <label class="check"><input type="checkbox" required> I agree to show these details to people searching.</label>
   <button>Register</button>
 </form>

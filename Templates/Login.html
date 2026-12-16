@@ -1,0 +1,21 @@
+
+{% extends "base.html" %}
+{% block content %}
+<h1>Donor Login</h1>
+
+<form method="POST">
+    <input type="hidden" name="csrf" value="{{ session.csrf }}">
+
+    <label>Phone number</label>
+    <input type="tel" name="phone" required>
+
+    <label>Password</label>
+    <input type="password" name="password" required>
+
+    <button type="submit">Login</button>
+</form>
+
+<p>Not registered?
+<a href="{{ url_for('donate') }}">Register as donor</a>
+</p>
+{% endblock %}

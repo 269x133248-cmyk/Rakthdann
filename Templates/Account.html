@@ -1,0 +1,32 @@
+
+{% extends "base.html" %}
+{% block content %}
+
+<h1>My Donor Account</h1>
+
+<p><strong>Name:</strong> {{ donor.name }}</p>
+<p><strong>Blood group:</strong> {{ donor.blood }}</p>
+<p><strong>City:</strong> {{ donor.city }}</p>
+<p><strong>Phone:</strong> {{ donor.phone }}</p>
+
+<form method="POST" action="{{ url_for('logout') }}">
+    <input type="hidden" name="csrf" value="{{ session.csrf }}">
+    <button type="submit">Logout</button>
+</form>
+
+<hr>
+
+<h2>Delete My Account</h2>
+<p>This permanently removes your donor registration.</p>
+
+<form method="POST" action="{{ url_for('delete_account') }}"
+      onsubmit="return confirm('Are you sure you want to delete your account?')">
+    <input type="hidden" name="csrf" value="{{ session.csrf }}">
+
+    <label>Enter your password to confirm</label>
+    <input type="password" name="password" required>
+
+    <button type="submit">Delete My Account</button>
+</form>
+
+{% endblock %}

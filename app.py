@@ -271,6 +271,7 @@ def logout():
     return redirect(url_for("home"))
 
 
+
 @app.route("/delete-account", methods=["POST"])
 def delete_account():
     if "donor_id" not in session:
@@ -298,17 +299,17 @@ def delete_account():
     session.clear()
     flash("Your donor account has been deleted.")
     return redirect(url_for("home"))
-  @app.route("/check-donors")
+
+
+@app.route("/check-donors")
 def check_donors():
     count = db().execute(
         "SELECT COUNT(*) FROM donors"
     ).fetchone()[0]
 
-    return {
-        "donor_count": count,
-        "database_path": DB,
-        "database_exists": os.path.exists(DB)
-    }
+    return {"donor_count": count}
+
+
 init_db()
 
 if __name__ == "__main__":

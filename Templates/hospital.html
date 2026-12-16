@@ -1,172 +1,374 @@
-
-<!DOCTYPE html>
+!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Nearby Hospitals - Rakthdann</title>
-
-    <link rel="stylesheet"
-          href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            margin: 0;
-            padding: 20px;
-            background: #f7f7f7;
-        }
-
-        h1 {
-            color: #b71c1c;
-            text-align: center;
-        }
-
-        .search {
-            display: flex;
-            gap: 8px;
-            max-width: 600px;
-            margin: 20px auto;
-        }
-
-        input {
-            flex: 1;
-            min-width: 0;
-            padding: 12px;
-            border: 1px solid #ccc;
-            border-radius: 6px;
-        }
-
-        button {
-            padding: 12px;
-            background: #b71c1c;
-            color: white;
-            border: none;
-            border-radius: 6px;
-        }
-
-        #map {
-            height: 450px;
-            width: 100%;
-            border-radius: 10px;
-        }
-
-        #message {
-            text-align: center;
-            margin: 15px;
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nearby Hospitals & Blood Banks - RakthDaan</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 18px; font-family: Arial, sans-serif; background: #f7f7f7; color: #222; }
+    main { max-width: 1050px; margin: 0 auto; }
+    h1 { color: #b71c1c; margin-bottom: 8px; }
+    .intro { color: #555; line-height: 1.5; }
+    .panel { background: #fff; border: 1px solid #e1e1e1; border-radius: 14px; padding: 16px; margin: 18px 0; }
+    .field-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    label { font-weight: 700; font-size: 14px; }
+    input, select, button { width: 100%; min-height: 44px; padding: 11px 12px; border-radius: 8px; font: inherit; }
+    input, select { border: 1px solid #bbb; background: white; color: #222; }
+    button { border: 0; background: #b71c1c; color: white; font-weight: 700; cursor: pointer; }
+    button.secondary { background: #333; }
+    button:disabled { opacity: .6; cursor: wait; }
+    .button-row { display: grid; grid-template-columns: 1fr; gap: 9px; margin-top: 12px; }
+    #message { min-height: 24px; margin: 12px 0 0; color: #555; line-height: 1.45; }
+    #map { height: 390px; width: 100%; border-radius: 12px; border: 1px solid #ddd; z-index: 1; }
+    .map-credit { color: #666; font-size: 12px; margin: 6px 2px 20px; }
+    .results-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .results { display: grid; grid-template-columns: 1fr; gap: 12px; margin-top: 12px; }
+    .place-card { background: #fff; border: 1px solid #ddd; border-radius: 12px; padding: 14px; }
+    .place-card h3 { margin: 0 0 8px; font-size: 17px; }
+    .place-card p { margin: 6px 0; line-height: 1.4; overflow-wrap: anywhere; }
+    .tag { display: inline-block; padding: 4px 8px; border-radius: 20px; background: #fce8e8; color: #9d1515; font-size: 12px; font-weight: 700; }
+    .actions { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 11px; }
+    .actions a { color: #a31515; font-weight: 700; }
+    .notice { background: #fff4e5; border-left: 4px solid #d98200; border-radius: 8px; padding: 13px; line-height: 1.5; margin: 18px 0; }
+    @media (min-width: 700px) {
+      body { padding: 28px; }
+      .field-grid { grid-template-columns: 2fr 1fr 1fr; align-items: end; }
+      .button-row { grid-template-columns: 1fr 1fr; }
+      .results { grid-template-columns: 1fr 1fr; }
+      #map { height: 460px; }
+    }
+  </style>
 </head>
-
 <body>
+<main>
+  <header>
+    <h1>Nearby Hospitals & Blood Banks</h1>
+    <p class="intro">Search by city or use your current location to find mapped hospitals and blood banks.</p>
+  </header>
 
-<h1>Nearby Hospitals</h1>
-<p>Enter a city to find mapped hospitals.</p>
+  <section class="panel" aria-label="Facility search">
+    <div class="field-grid">
+      <div>
+        <label for="city">City or area</label>
+        <input id="city" type="text" placeholder="Example: Anantapur, Andhra Pradesh">
+      </div>
+      <div>
+        <label for="facilityType">Facility type</label>
+        <select id="facilityType">
+          <option value="both">Hospitals & blood banks</option>
+          <option value="hospital">Hospitals only</option>
+          <option value="blood_bank">Blood banks only</option>
+        </select>
+      </div>
+      <div>
+        <label for="radius">Search radius</label>
+        <select id="radius">
+          <option value="5000">5 km</option>
+          <option value="10000" selected>10 km</option>
+          <option value="25000">25 km</option>
+          <option value="50000">50 km</option>
+        </select>
+      </div>
+    </div>
+    <div class="button-row">
+      <button type="button" id="citySearch">Search this city</button>
+      <button type="button" class="secondary" id="gpsSearch">Use my current location</button>
+    </div>
+    <p id="message" role="status" aria-live="polite">Enter a city or allow location access to begin.</p>
+  </section>
 
-<div class="search">
-    <input id="city" placeholder="Enter city name">
-    <button onclick="findHospitals()">Search</button>
-</div>
+  <div id="map" aria-label="Map of nearby hospitals and blood banks"></div>
+  <p class="map-credit">Map data © OpenStreetMap contributors. Results depend on information mapped by contributors.</p>
 
-<p id="message">Enter a city to begin.</p>
-<div id="map"></div>
+  <section>
+    <div class="results-head">
+      <h2>Search results</h2>
+      <span id="resultCount" aria-live="polite"></span>
+    </div>
+    <div id="results" class="results">
+      <p>Hospitals and blood banks will appear here after a search.</p>
+    </div>
+  </section>
 
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <aside class="notice">
+    <strong>Important:</strong> These are map listings, not confirmed live services or blood-stock information.
+    A listing does not guarantee that a facility is open or has the required blood group.
+    Call the facility to verify details before travelling. For an immediate emergency in India,
+    call 112 or ambulance service 108.
+  </aside>
+</main>
 
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script>
-const map = L.map('map').setView([20.5937, 78.9629], 5);
+(function () {
+  "use strict";
 
-L.tileLayer(
-    'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-    {
-        attribution: '&copy; OpenStreetMap contributors'
+  const message = document.getElementById("message");
+  const results = document.getElementById("results");
+  const resultCount = document.getElementById("resultCount");
+  const cityInput = document.getElementById("city");
+  const typeInput = document.getElementById("facilityType");
+  const radiusInput = document.getElementById("radius");
+  const cityButton = document.getElementById("citySearch");
+  const gpsButton = document.getElementById("gpsSearch");
+
+  const map = L.map("map").setView([20.5937, 78.9629], 5);
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    maxZoom: 19,
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+  }).addTo(map);
+
+  const markerLayer = L.layerGroup().addTo(map);
+  let selectedPoint = null;
+  let searchSequence = 0;
+
+  function setMessage(text) { message.textContent = text; }
+
+  function distanceKm(lat1, lon1, lat2, lon2) {
+    const rad = n => n * Math.PI / 180;
+    const dLat = rad(lat2 - lat1);
+    const dLon = rad(lon2 - lon1);
+    const a = Math.sin(dLat / 2) ** 2 +
+      Math.cos(rad(lat1)) * Math.cos(rad(lat2)) * Math.sin(dLon / 2) ** 2;
+    return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  }
+
+  function facilityKind(tags) {
+    if (tags.amenity === "blood_bank" || tags.healthcare === "blood_bank") return "Blood bank";
+    return "Hospital";
+  }
+
+  function makeOverpassQuery(lat, lon, radius, type) {
+    let filters;
+    if (type === "hospital") {
+      filters = ['["amenity"="hospital"]', '["healthcare"="hospital"]'];
+    } else if (type === "blood_bank") {
+      filters = ['["amenity"="blood_bank"]', '["healthcare"="blood_bank"]'];
+    } else {
+      filters = [
+        '["amenity"="hospital"]', '["healthcare"="hospital"]',
+        '["amenity"="blood_bank"]', '["healthcare"="blood_bank"]'
+      ];
     }
-).addTo(map);
+    const statements = [];
+    filters.forEach(filter => {
+      statements.push("node" + filter + "(around:" + radius + "," + lat + "," + lon + ");");
+      statements.push("way" + filter + "(around:" + radius + "," + lat + "," + lon + ");");
+      statements.push("relation" + filter + "(around:" + radius + "," + lat + "," + lon + ");");
+    });
+    return "[out:json][timeout:25];\n(\n" + statements.join("\n") + "\n);\nout center tags;";
+  }
 
-let markers = L.layerGroup().addTo(map);
+  async function geocodeCity(city) {
+    const url = "https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q=" +
+      encodeURIComponent(city);
+    const response = await fetch(url, { headers: { "Accept": "application/json" } });
+    if (!response.ok) throw new Error("City lookup is temporarily unavailable.");
+    const places = await response.json();
+    if (!places.length) throw new Error("City or area not found. Check the spelling and try again.");
+    return { lat: Number(places[0].lat), lon: Number(places[0].lon), label: places[0].display_name };
+  }
 
-async function findHospitals() {
-    const city = document.getElementById("city").value.trim();
-    const message = document.getElementById("message");
+  function getCoordinates(element) {
+    const lat = element.lat !== undefined ? element.lat : element.center && element.center.lat;
+    const lon = element.lon !== undefined ? element.lon : element.center && element.center.lon;
+    if (lat === undefined || lon === undefined) return null;
+    return { lat: Number(lat), lon: Number(lon) };
+  }
 
-    if (!city) {
-        message.textContent = "Please enter a city.";
-        return;
+  function addText(parent, tag, text, className) {
+    const node = document.createElement(tag);
+    node.textContent = text;
+    if (className) node.className = className;
+    parent.appendChild(node);
+    return node;
+  }
+
+  function addLink(parent, text, href, newTab) {
+    const link = document.createElement("a");
+    link.textContent = text;
+    link.href = href;
+    if (newTab) {
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+    }
+    parent.appendChild(link);
+  }
+
+  function renderFacilities(elements, origin) {
+    results.replaceChildren();
+    markerLayer.clearLayers();
+
+    const places = elements.map(element => {
+      const coords = getCoordinates(element);
+      if (!coords) return null;
+      const tags = element.tags || {};
+      return {
+        coords,
+        tags,
+        name: tags.name || tags["name:en"] || "Name not listed",
+        kind: facilityKind(tags),
+        distance: distanceKm(origin.lat, origin.lon, coords.lat, coords.lon)
+      };
+    }).filter(Boolean).sort((a, b) => a.distance - b.distance);
+
+    resultCount.textContent = places.length + " found";
+
+    if (!places.length) {
+      addText(results, "p", "No mapped facilities found in this area. Try a larger radius or another facility type.");
+      return;
     }
 
-    message.textContent = "Searching for the city...";
+    places.forEach(place => {
+      const card = document.createElement("article");
+      card.className = "place-card";
+      addText(card, "span", place.kind, "tag");
+      addText(card, "h3", place.name);
+      addText(card, "p", place.distance.toFixed(1) + " km from the selected location");
 
-    try {
-        const geoURL =
-            "https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q="
-            + encodeURIComponent(city);
+      const addressParts = [
+        place.tags["addr:housenumber"], place.tags["addr:street"],
+        place.tags["addr:suburb"], place.tags["addr:city"]
+      ].filter(Boolean);
+      addText(card, "p", addressParts.length ? addressParts.join(", ") : "Address not listed in map data");
 
-        const geoResponse = await fetch(geoURL);
-        if (!geoResponse.ok) throw new Error("Location search failed.");
+      const phone = place.tags.phone || place.tags["contact:phone"];
+      addText(card, "p", phone ? "Phone: " + phone : "Phone number not listed");
 
-        const locations = await geoResponse.json();
+      const actions = document.createElement("div");
+      actions.className = "actions";
+      const directions = "https://www.google.com/maps/dir/?api=1&destination=" +
+        encodeURIComponent(place.coords.lat + "," + place.coords.lon);
+      addLink(actions, "Get directions", directions, true);
 
-        if (!locations.length) {
-            message.textContent = "City not found.";
-            return;
-        }
+      const website = place.tags.website || place.tags["contact:website"];
+      if (website) {
+        try {
+          const parsed = new URL(website);
+          if (parsed.protocol === "https:" || parsed.protocol === "http:") {
+            addLink(actions, "Website", parsed.href, true);
+          }
+        } catch (_) {}
+      }
+      if (phone) addLink(actions, "Call facility", "tel:" + phone.replace(/[^\d+]/g, ""), false);
+      card.appendChild(actions);
+      results.appendChild(card);
 
-        const lat = Number(locations[0].lat);
-        const lon = Number(locations[0].lon);
+      const popup = document.createElement("div");
+      addText(popup, "strong", place.name);
+      addText(popup, "div", place.kind + " • " + place.distance.toFixed(1) + " km");
+      L.marker([place.coords.lat, place.coords.lon]).addTo(markerLayer).bindPopup(popup);
+    });
+  }
 
-        map.setView([lat, lon], 12);
-        markers.clearLayers();
+  async function runSearch(origin, label) {
+    const currentSequence = ++searchSequence;
+    selectedPoint = origin;
+    const radius = Number(radiusInput.value);
+    const type = typeInput.value;
 
-        message.textContent = "Searching for nearby hospitals...";
+    map.setView([origin.lat, origin.lon], radius <= 5000 ? 13 : radius <= 10000 ? 12 : 10);
+    markerLayer.clearLayers();
+    L.marker([origin.lat, origin.lon]).addTo(markerLayer).bindPopup("Search location");
+    results.replaceChildren();
+    addText(results, "p", "Searching mapped facilities…");
+    resultCount.textContent = "";
+    setMessage("Searching near " + label + "…");
 
-        const query = `
-            [out:json][timeout:25];
-            (
-              node["amenity"="hospital"](around:10000,${lat},${lon});
-              way["amenity"="hospital"](around:10000,${lat},${lon});
-              relation["amenity"="hospital"](around:10000,${lat},${lon});
-            );
-            out center tags;
-        `;
+    const query = makeOverpassQuery(origin.lat, origin.lon, radius, type);
+    const endpoints = [
+      "https://overpass-api.de/api/interpreter",
+      "https://overpass.kumi.systems/api/interpreter"
+    ];
 
-        const overpassURL =
-            "https://overpass-api.de/api/interpreter?data="
-            + encodeURIComponent(query);
-
-        const response = await fetch(overpassURL);
-        if (!response.ok) throw new Error("Hospital search is temporarily unavailable.");
-
-        const data = await response.json();
-
-        let count = 0;
-
-        data.elements.forEach(hospital => {
-            const hLat = hospital.lat ?? hospital.center?.lat;
-            const hLon = hospital.lon ?? hospital.center?.lon;
-
-            if (hLat == null || hLon == null) return;
-
-            const name = hospital.tags?.name || "Hospital (name unavailable)";
-            const popup = document.createElement("span");
-            popup.textContent = name;
-
-            L.marker([hLat, hLon])
-                .addTo(markers)
-                .bindPopup(popup);
-
-            count++;
+    let data = null;
+    let lastError = null;
+    for (const endpoint of endpoints) {
+      try {
+        const response = await fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8" },
+          body: "data=" + encodeURIComponent(query)
         });
-
-        message.textContent = count
-            ? count + " mapped hospitals found within approximately 10 km."
-            : "No mapped hospitals found in this area.";
-
-    } catch (error) {
-        message.textContent =
-            "Could not load results. Please try again later.";
+        if (!response.ok) throw new Error("Map search service is busy.");
+        data = await response.json();
+        break;
+      } catch (error) {
+        lastError = error;
+      }
     }
-}
-</script>
 
+    if (currentSequence !== searchSequence) return;
+    if (!data) {
+      results.replaceChildren();
+      setMessage((lastError && lastError.message) || "Could not load map results. Please try again later.");
+      return;
+    }
+
+    renderFacilities(data.elements || [], origin);
+    setMessage("Search complete near " + label + ". Map listings may be incomplete; call before travelling.");
+  }
+
+  cityButton.addEventListener("click", async function () {
+    const city = cityInput.value.trim();
+    if (!city) {
+      setMessage("Please enter a city or area.");
+      cityInput.focus();
+      return;
+    }
+    cityButton.disabled = true;
+    gpsButton.disabled = true;
+    setMessage("Finding the city…");
+    try {
+      const point = await geocodeCity(city);
+      await runSearch(point, city);
+    } catch (error) {
+      setMessage(error.message || "City search failed. Please try again.");
+    } finally {
+      cityButton.disabled = false;
+      gpsButton.disabled = false;
+    }
+  });
+
+  gpsButton.addEventListener("click", function () {
+    if (!navigator.geolocation) {
+      setMessage("Location is not supported by this browser. You can search by city instead.");
+      return;
+    }
+    gpsButton.disabled = true;
+    setMessage("Waiting for your location permission…");
+    navigator.geolocation.getCurrentPosition(async function (position) {
+      const point = {
+        lat: position.coords.latitude,
+        lon: position.coords.longitude
+      };
+      try {
+        await runSearch(point, "your current location");
+      } finally {
+        gpsButton.disabled = false;
+      }
+    }, function () {
+      gpsButton.disabled = false;
+      setMessage("Location permission was not granted. Allow location access or search by city instead.");
+    }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 });
+  });
+
+  typeInput.addEventListener("change", function () {
+    if (selectedPoint) runSearch(selectedPoint, "selected location");
+  });
+  radiusInput.addEventListener("change", function () {
+    if (selectedPoint) runSearch(selectedPoint, "selected location");
+  });
+  cityInput.addEventListener("keydown", function (event) {
+    if (event.key === "Enter") cityButton.click();
+  });
+})();
+</script>
 </body>
 </html>
+
+    

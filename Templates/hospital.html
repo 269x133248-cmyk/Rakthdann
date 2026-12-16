@@ -46,7 +46,7 @@
 <main>
   <header>
     <h1>Nearby Hospitals & Blood Banks</h1>
-    <p class="intro">Search by city or use your current location to find mapped hospitals and blood banks.</p>
+    <p class="intro">We'll ask permission to use your location and show mapped hospitals and blood banks nearby. You can also search by city.</p>
   </header>
 
   <section class="panel" aria-label="Facility search">
@@ -77,7 +77,7 @@
       <button type="button" id="citySearch">Search this city</button>
       <button type="button" class="secondary" id="gpsSearch">Use my current location</button>
     </div>
-    <p id="message" role="status" aria-live="polite">Enter a city or allow location access to begin.</p>
+    <p id="message" role="status" aria-live="polite">Requesting location permission. You can deny it and search by city instead.</p>
   </section>
 
   <div id="map" aria-label="Map of nearby hospitals and blood banks"></div>
@@ -89,7 +89,7 @@
       <span id="resultCount" aria-live="polite"></span>
     </div>
     <div id="results" class="results">
-      <p>Hospitals and blood banks will appear here after a search.</p>
+      <p>Allow location access or search by city to find mapped facilities.</p>
     </div>
   </section>
 
@@ -133,7 +133,7 @@
     const dLat = rad(lat2 - lat1);
     const dLon = rad(lon2 - lon1);
     const a = Math.sin(dLat / 2) ** 2 +
-      Math.cos(rad(lat1)) * Math.cos(rad(lat2)) * Math.sin(dLon / 2) ** 2;
+      Math.cos(rad(lat1)) * Math.cos(rad(lat2)) * Math.sin(dLon / 2);
     return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
   }
 
@@ -313,6 +313,41 @@
     setMessage("Search complete near " + label + ". Map listings may be incomplete; call before travelling.");
   }
 
+  async function searchByGPS() {
+    if (!navigator.geolocation) {
+      setMessage("Location is not supported by this browser. Please search by city instead.");
+      return;
+    }
+
+    gpsButton.disabled = true;
+    cityButton.disabled = true;
+    setMessage("Please allow location access in your browser to find nearby facilities.");
+
+    navigator.geolocation.getCurrentPosition(async function (position) {
+      const point = {
+        lat: position.coords.latitude,
+        lon: position.coords.longitude
+      };
+      try {
+        await runSearch(point, "your current location");
+      } finally {
+        gpsButton.disabled = false;
+        cityButton.disabled = false;
+      }
+    }, function (error) {
+      gpsButton.disabled = false;
+      cityButton.disabled = false;
+
+      if (error.code === 1) {
+        setMessage("Location permission was denied. Enter your city and tap Search this city, or allow location access in browser settings.");
+      } else if (error.code === 2) {
+        setMessage("Your location could not be detected. Turn on device location or search by city.");
+      } else {
+        setMessage("Location request timed out. Tap Use my current location or search by city.");
+      }
+    }, { enableHighAccuracy: false, timeout: 15000, maximumAge: 60000 });
+  }
+
   cityButton.addEventListener("click", async function () {
     const city = cityInput.value.trim();
     if (!city) {
@@ -334,28 +369,7 @@
     }
   });
 
-  gpsButton.addEventListener("click", function () {
-    if (!navigator.geolocation) {
-      setMessage("Location is not supported by this browser. You can search by city instead.");
-      return;
-    }
-    gpsButton.disabled = true;
-    setMessage("Waiting for your location permission…");
-    navigator.geolocation.getCurrentPosition(async function (position) {
-      const point = {
-        lat: position.coords.latitude,
-        lon: position.coords.longitude
-      };
-      try {
-        await runSearch(point, "your current location");
-      } finally {
-        gpsButton.disabled = false;
-      }
-    }, function () {
-      gpsButton.disabled = false;
-      setMessage("Location permission was not granted. Allow location access or search by city instead.");
-    }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 });
-  });
+  gpsButton.addEventListener("click", searchByGPS);
 
   typeInput.addEventListener("change", function () {
     if (selectedPoint) runSearch(selectedPoint, "selected location");
@@ -366,9 +380,13 @@
   cityInput.addEventListener("keydown", function (event) {
     if (event.key === "Enter") cityButton.click();
   });
+
+  // Ask for location permission automatically when this page opens.
+  // If permission is denied or unavailable, visitors can still search by city.
+  window.addEventListener("load", function () {
+    searchByGPS();
+  });
 })();
 </script>
 </body>
 </html>
-
-    

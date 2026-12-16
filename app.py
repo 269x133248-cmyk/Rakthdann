@@ -89,7 +89,7 @@ def home():
         "requests": len(reqs),
     }
 
-    return render_template("index.html", requests=reqs, stats=stats)
+    return render_template("Index.html", requests=reqs, stats=stats)
   
 
 @app.route("/donate", methods=["GET", "POST"])
@@ -127,15 +127,23 @@ def search():
     blood = request.args.get("blood", "").strip()
     city = request.args.get("city", "").strip()
 
-    conn = get_db_connection()
+    donors = []
 
-    donors = conn.execute("""
-        SELECT * FROM donors
-        WHERE LOWER(city) = LOWER(?)
-        AND LOWER(blood) = LOWER(?)
-    """, (city, blood)).fetchall()
+    if blood in GROUPS:
+        types = CAN_RECEIVE[blood]
+        marks = ",".join("?" for _ in types)
 
-    conn.close()
+        sql = f"""
+            SELECT * FROM donors
+            WHERE blood IN ({marks})
+        """
+        args = list(types)
+
+        if city:
+            sql += " AND LOWER(city) = LOWER(?)"
+            args.append(city)
+
+        donors = db().execute(sql, args).fetchall()
 
     return render_template(
         "Search.html",
@@ -143,6 +151,7 @@ def search():
         blood=blood,
         city=city
     )
+  
   
 
 @app.route("/emergency", methods=["GET", "POST"])
